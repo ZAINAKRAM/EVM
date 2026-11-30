@@ -21,6 +21,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -116,8 +117,15 @@ class Voice:
 
 
 async def _edge_tts(text: str, voice: str, rate: str, out: Path) -> list[Word]:
+    import os
+    import ssl
+
     import edge_tts  # pip install edge-tts
-    comm = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary")
+    import edge_tts.communicate as ec
+    if os.environ.get("SSL_CERT_FILE"):  # honour a custom CA (corporate / sandbox proxies)
+        ec.SSL_CTX = ssl.create_default_context(cafile=os.environ["SSL_CERT_FILE"])
+    proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
+    comm = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary", proxy=proxy)
     words: list[Word] = []
     with out.open("wb") as f:
         async for chunk in comm.stream():
@@ -129,10 +137,22 @@ async def _edge_tts(text: str, voice: str, rate: str, out: Path) -> list[Word]:
     return words
 
 
+def edge_tts_retry(text: str, voice: str, rate: str, out: Path, tries: int = 4) -> list[Word]:
+    for attempt in range(1, tries + 1):
+        try:
+            return asyncio.run(_edge_tts(text, voice, rate, out))
+        except Exception as e:  # the free service drops connections now and then
+            if attempt == tries:
+                sys.exit(f"edge-tts failed after {tries} tries: {e}")
+            print(f"  edge-tts error ({type(e).__name__}), retrying in {3 * attempt}s...")
+            time.sleep(3 * attempt)
+    return []
+
+
 def tts_voice(story: Story, voice: str, rate: str, work: Path) -> Voice:
     t_mp3, b_mp3 = work / "title.mp3", work / "body.mp3"
-    asyncio.run(_edge_tts(story.title, voice, rate, t_mp3))
-    words = asyncio.run(_edge_tts(story.body, voice, rate, b_mp3))
+    edge_tts_retry(story.title, voice, rate, t_mp3)
+    words = edge_tts_retry(story.body, voice, rate, b_mp3)
     t_dur = duration(t_mp3)
     offset = t_dur + TITLE_GAP
     out = work / "voice.wav"
@@ -306,6 +326,7 @@ def render(story_path: Path, args: argparse.Namespace) -> Path:
     if out.suffix.lower() != ".mp4":
         out.mkdir(parents=True, exist_ok=True)
         out = out / f"{story_path.stem}.mp4"
+    out.parent.mkdir(parents=True, exist_ok=True)
     print(f"\n> {story_path.name}: {story.title[:70]}")
 
     with tempfile.TemporaryDirectory() as tmp:

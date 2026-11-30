@@ -10,7 +10,12 @@ YouTube Shorts:
 1. Install **Python 3.10+** and **FFmpeg** (`winget install ffmpeg` on Windows,
    `brew install ffmpeg` on Mac, `sudo apt install ffmpeg` on Linux).
 2. `pip install -r requirements.txt`
-3. Put a few of your own gameplay recordings in `gameplay/` (see `gameplay/README.md`).
+3. Put a few of your own gameplay recordings in `gameplay/` (see `gameplay/README.md`),
+   **or** generate an original, copyright-free endless-runner background:
+   ```
+   python tools/make_runner_bg.py --seconds 180 --out gameplay/runner_01.mp4 --seed 1
+   ```
+   Change `--seed` (layout) and `--palette 0|1|2` (colours) to get different clips.
 4. Optional: download **Montserrat** from Google Fonts and copy `Montserrat-ExtraBold.ttf`
    (plus `Montserrat-SemiBold.ttf`) into `fonts/`. Without it, DejaVu Sans is used.
 
