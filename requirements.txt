@@ -1,0 +1,4 @@
+edge-tts>=7.0
+pillow>=10.0
+# optional, for exact word timings when you use your own voiceover file:
+# faster-whisper>=1.0

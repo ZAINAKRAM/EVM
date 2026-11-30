@@ -1,0 +1,8 @@
+output/
+gameplay/*
+!gameplay/README.md
+music/
+__pycache__/
+*.mp4
+*.mp3
+*.wav
