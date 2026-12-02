@@ -1,0 +1,4 @@
+node_modules/
+Claude/video/out/
+Claude/models/
+__pycache__/

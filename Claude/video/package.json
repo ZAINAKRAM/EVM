@@ -1,0 +1,21 @@
+{
+  "name": "google-side-project-short",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio",
+    "preview": "remotion render src/index.ts Short out/preview.mp4 --props=\"{\\\"blur\\\":false}\" --scale=0.5",
+    "render": "remotion render src/index.ts Short out/final.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.380",
+    "@remotion/google-fonts": "4.0.380",
+    "@remotion/motion-blur": "4.0.380",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.380"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.0",
+    "typescript": "5.8.3"
+  }
+}

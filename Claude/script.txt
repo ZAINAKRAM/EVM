@@ -1,0 +1,7 @@
+In 2015, Google quietly slipped its own AI chip into its data centers.
+For the next ten years, the rest of the AI world paid Nvidia.
+Google kept building. It called the chip a TPU, and trained Gemini 3 on it.
+Then Anthropic signed up for as many as one million of them.
+Now Meta is reportedly in talks to buy them too.
+Nvidia still holds the best hand at the table.
+But for the first time since 2015, Google is dealing.
